@@ -1,5 +1,11 @@
-# 💫 About Me:
-# Hi, I'm Prajwal 👋<br><br>**Software Developer | Frontend Developer | ML Enthusiast**<br><br>B.Tech student at **PICT Pune**, passionate about building software, solving problems, and exploring Machine Learning.<br><br>* 💻 C++ | Python | JavaScript<br>* 🌐 React.js | Tailwind CSS | GSAP<br>* 🤖 Machine Learning | Scikit-learn | Pandas | NumPy<br>* 🧠 240+ DSA problems solved<br>* 🚀 Currently learning **Machine Learning & Backend Development**<br><br>**Building. Learning. Improving.**<br>
+## 🧑‍💻 About Me:
+
+I am Prajwal Kumbhar, a B.Tech student at PICT Pune passionate about Software Development, Frontend Development, and Machine Learning. I enjoy building practical applications, solving algorithmic problems, and continuously exploring new technologies. Currently, I am focused on strengthening my skills in Machine Learning, modern web development, and problem solving.
+
+**Languages:** C++, Python, JavaScript, Java, SQL  
+**Frontend:** HTML, CSS, React.js, Tailwind CSS, GSAP  
+**Machine Learning:** NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn  
+**Tools & Database:** Git, GitHub, Postman, VS Code, Jupyter Notebook, MySQL
 
 
 ## 🌐 Socials:
