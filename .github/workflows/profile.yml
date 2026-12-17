@@ -4,9 +4,17 @@ on:
     - cron: "30 0 * * *"
   workflow_dispatch:
   push:
-    paths: [".github/workflows/profile.yml", "scripts/**"]
+    paths:
+      - ".github/workflows/profile.yml"
+      - "scripts/**"
+      - "README.md"
+      - "assets/link-2.svg"
 permissions:
   contents: write
+
+concurrency:
+  group: profile-visuals
+  cancel-in-progress: true
 jobs:
   update:
     runs-on: ubuntu-latest
