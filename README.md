@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/hero.svg" width="100%" alt="Prajwal Kumbhar — software development and machine learning." /></p>
+<p align="center"><img src="assets/hero.svg?v=hero-20261217" width="100%" alt="Prajwal Kumbhar — software development and machine learning." /></p>
 
 <p align="center"><img src="assets/about.svg" width="100%" alt="About Prajwal Kumbhar" /></p>
 
@@ -28,10 +28,6 @@
 <p align="center"><img src="assets/tools.svg" width="100%" alt="Technologies and tools" /></p>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=prajwalk990&show_icons=true&hide_border=true&bg_color=15172f&title_color=d7ff3c&text_color=e5e7eb&icon_color=8bffbd" height="165" alt="GitHub statistics" />
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=prajwalk990&hide_border=true&background=15172f&ring=d7ff3c&fire=d7ff3c&currStreakLabel=d7ff3c&sideLabels=e5e7eb&dates=9ca3af" height="165" alt="GitHub contribution streak" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=prajwalk990&bg_color=15172f&color=e5e7eb&line=d7ff3c&point=8bffbd&area=true&hide_border=true" width="100%" alt="GitHub contribution activity graph" />
+  <img src="https://github-readme-stats.vercel.app/api?username=prajwalk990&show_icons=true&hide_border=true&bg_color=15172f&title_color=d7ff3c&text_color=e5e7eb&icon_color=8bffbd&border_color=303854&cache_seconds=86400" height="180" alt="GitHub statistics" />
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=prajwalk990&hide_border=true&background=15172f&border=303854&stroke=52627f&ring=d7ff3c&fire=ff9b54&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=d7ff3c&sideLabels=e5e7eb&dates=aab8d0" height="180" alt="GitHub contribution streak with high-contrast text" />
 </p>
