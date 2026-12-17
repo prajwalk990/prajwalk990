@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://www.linkedin.com/in/prajwalkumbhar455/"><img src="assets/link-1.svg" width="24%" alt="LinkedIn" /></a>
-<a href="https://leetcode.com/u/prajwal455/"><img src="assets/link-2.svg" width="24%" alt="LeetCode" /></a>
+<a href="https://leetcode.com/u/prajwal455/"><img src="assets/link-2.svg?v=leetcode-card-20261217" width="24%" alt="LeetCode" /></a>
 <a href="https://instagram.com/__prajwal_455"><img src="assets/link-3.svg" width="24%" alt="Instagram" /></a>
 <a href="mailto:kumbharprajwal455@gmail.com"><img src="assets/link-4.svg" width="24%" alt="Email" /></a>
 </p>
@@ -18,7 +18,7 @@
 <a href="https://github.com/prajwalk990/atlas-drive"><img src="assets/project-4.svg" width="49%" alt="Atlas Drive cloud storage" /></a>
 </p>
 
-<p align="center"><img src="profile/city-3d.svg" width="100%" alt="Contribution city visual" /></p>
+<p align="center"><img src="profile/city-3d.svg?v=live-city-20261217" width="100%" alt="Contribution city visual" /></p>
 <p align="center"><img src="profile/fish.svg" width="100%" alt="Contribution fish tank visual" /></p>
 
 <p align="center"><img src="assets/tools.svg" width="100%" alt="Technologies and tools" /></p>
