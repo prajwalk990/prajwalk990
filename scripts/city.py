@@ -54,8 +54,8 @@ active_days = sum(
 )
 
 W, H = 1200, 640
-origin_x, origin_y = 600, 270
-step_x, step_y = 30, 15
+origin_x, origin_y = 600, 210
+step_x, step_y = 27, 11
 half_w, depth = 13, 14
 
 def project(col, row):
@@ -123,8 +123,8 @@ for r in range(8):
     svg.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#536782" opacity=".22" stroke-width="1"/>')
 
 # Back-to-front ordering preserves the isometric depth.
-for row in range(7):
-    for col in range(len(columns)):
+for row, col in sorted(((r, c) for r in range(7) for c in range(len(columns))), key=lambda rc: rc[0] + rc[1]):
+
         count = columns[col][row]
         x, y = project(col, row)
         height = 5 if count == 0 else 22 + 112 * (count / peak) ** 0.72
