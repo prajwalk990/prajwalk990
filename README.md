@@ -9,7 +9,7 @@
 <a href="mailto:kumbharprajwal455@gmail.com"><img src="assets/link-4.svg" width="24%" alt="Email" /></a>
 </p>
 
-<p align="center"><img src="assets/header-work.svg" width="100%" alt="Featured work" /></p>
+<p align="center"><img src="assets/header-work.svg" width="100%" alt="Featured projects" /></p>
 
 <p align="center">
 <a href="https://github.com/prajwalk990/CreditWise-Loan-System"><img src="assets/project-1.svg" width="49%" alt="CreditWise Loan System" /></a>
@@ -18,6 +18,13 @@
 <a href="https://github.com/prajwalk990/atlas-drive"><img src="assets/project-4.svg" width="49%" alt="Atlas Drive cloud storage" /></a>
 </p>
 
-<p align="center"><img src="profile/city-3d.svg" width="100%" alt="Animated 3D contribution city and GitHub statistics, updated daily." /></p>
-<p align="center"><img src="profile/fish.svg" width="100%" alt="Animated fish tank based on the GitHub contribution graph." /></p>
 <p align="center"><img src="assets/tools.svg" width="100%" alt="Technologies and tools" /></p>
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=prajwalk990&show_icons=true&hide_border=true&bg_color=15172f&title_color=d7ff3c&text_color=e5e7eb&icon_color=8bffbd" height="165" alt="GitHub statistics" />
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=prajwalk990&hide_border=true&background=15172f&ring=d7ff3c&fire=d7ff3c&currStreakLabel=d7ff3c&sideLabels=e5e7eb&dates=9ca3af" height="165" alt="GitHub contribution streak" />
+</p>
+
+<p align="center">
+  <img src="https://github-readme-activity-graph.vercel.app/graph?username=prajwalk990&bg_color=15172f&color=e5e7eb&line=d7ff3c&point=8bffbd&area=true&hide_border=true" width="100%" alt="GitHub contribution activity graph" />
+</p>
