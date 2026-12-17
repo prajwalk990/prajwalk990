@@ -1,7 +1,12 @@
-import json, os, sys, urllib.request, html
+import json
+import os
+import sys
+import urllib.request
+import html
 
 username, output = sys.argv[1:3]
 token = os.environ["GITHUB_TOKEN"]
+
 query = """
 query($u:String!){
   user(login:$u){
@@ -9,7 +14,7 @@ query($u:String!){
     contributionsCollection{
       contributionCalendar{
         totalContributions
-        weeks{ contributionDays{ weekday contributionCount } }
+        weeks{ contributionDays{ date weekday contributionCount } }
       }
     }
   }
@@ -21,178 +26,163 @@ request = urllib.request.Request(
     headers={
         "Authorization": "bearer " + token,
         "Content-Type": "application/json",
-        "User-Agent": "github-profile-city"
+        "User-Agent": "github-contribution-city"
     }
 )
-response = json.load(urllib.request.urlopen(request, timeout=30))
-user = response.get("data", {}).get("user")
-if response.get("errors") or not user:
-    raise SystemExit(str(response.get("errors", "No public contribution data")))
+payload = json.load(urllib.request.urlopen(request, timeout=30))
+user = payload.get("data", {}).get("user")
+if payload.get("errors") or not user:
+    raise SystemExit(str(payload.get("errors", "Could not load contribution calendar")))
 
 calendar = user["contributionsCollection"]["contributionCalendar"]
 weeks = calendar["weeks"]
 total = calendar["totalContributions"]
+days = [day for week in weeks for day in week["contributionDays"]]
+peak = max((day["contributionCount"] for day in days), default=1)
+active_days = sum(day["contributionCount"] > 0 for day in days)
+busy_day = max(days, key=lambda day: day["contributionCount"], default={"date": "", "contributionCount": 0})
 
-# Combine pairs of weeks so the city has a clear, readable skyline.
-columns = []
-for start in range(0, len(weeks), 2):
-    group = weeks[start:start + 2]
-    row = []
-    for weekday in range(7):
-        row.append(sum(
-            day["contributionCount"]
-            for week in group
-            for day in week["contributionDays"]
-            if day["weekday"] == weekday
-        ))
-    columns.append(row)
+# The city is a one-building-per-day isometric skyline, ordered back to front.
+W, H = 1200, 620
+origin_x, origin_y = 48, 365
+week_dx, week_dy = 20.2, 2.65
+day_dx, day_dy = 6.8, 8.2
+half_w, half_d = 7.2, 4.4
 
-peak = max([n for col in columns for n in col] or [1])
-active_days = sum(
-    1 for week in weeks for day in week["contributionDays"]
-    if day["contributionCount"] > 0
-)
-
-W, H = 1200, 640
-origin_x, origin_y = 600, 210
-step_x, step_y = 27, 11
-half_w, depth = 13, 14
-
-def project(col, row):
+def base_position(week_index, weekday):
     return (
-        origin_x + (col - row) * step_x,
-        origin_y + (col + row) * step_y
+        origin_x + week_index * week_dx + weekday * day_dx,
+        origin_y + week_index * week_dy + weekday * day_dy
     )
 
-def poly(points, fill, extra=""):
+def polygon(points, fill, extra=""):
     pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
     return f'<polygon points="{pts}" fill="{fill}" {extra}/>'
 
 svg = [
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Isometric 3D city built from GitHub contribution activity">',
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Animated isometric city built from daily GitHub contributions">',
     """
     <defs>
-      <linearGradient id="sky" x2="0" y2="1">
-        <stop stop-color="#101b38"/><stop offset="1" stop-color="#070b18"/>
+      <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050711"/>
+        <stop offset="1" stop-color="#080d1d"/>
       </linearGradient>
-      <linearGradient id="road" x2="1" y2="1">
-        <stop stop-color="#25334c"/><stop offset="1" stop-color="#111b30"/>
+      <linearGradient id="cyanRoof" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#42e8ff"/><stop offset="1" stop-color="#1684ed"/>
       </linearGradient>
-      <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-        <feGaussianBlur stdDeviation="5" result="blur"/>
+      <filter id="windowGlow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="2" result="blur"/>
         <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
     </defs>
     """,
-    f'<rect width="{W}" height="{H}" rx="24" fill="url(#sky)"/>'
+    f'<rect width="{W}" height="{H}" rx="18" fill="url(#night)"/>'
 ]
 
-# Distant skyline silhouettes make the scene read as a city at first glance.
-for i in range(19):
-    x = 28 + i * 64
-    bw = 25 + (i * 17) % 30
-    bh = 48 + (i * 31) % 90
-    y = 205 - bh
+# Subtle technical grid and distant stars.
+for x in range(0, W + 1, 100):
+    svg.append(f'<path d="M{x} 0V{H}" stroke="#24304a" stroke-width="1" opacity=".22"/>')
+for y in range(0, H + 1, 60):
+    svg.append(f'<path d="M0 {y}H{W}" stroke="#24304a" stroke-width="1" opacity=".22"/>')
+for i in range(65):
+    x = (i * 173 + 61) % W
+    y = 72 + (i * 47) % 170
     svg.append(
-        f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="3" '
-        f'fill="#182744" opacity=".62"/>'
+        f'<circle cx="{x}" cy="{y}" r="1.1" fill="#c8eaff" opacity=".42">'
+        f'<animate attributeName="opacity" values=".12;.65;.12" dur="{2 + i%5}s" repeatCount="indefinite"/>'
+        f'</circle>'
     )
-    for wy in range(int(y + 12), 190, 18):
-        svg.append(
-            f'<path d="M{x+6} {wy}h4 M{x+15} {wy}h4" '
-            f'stroke="#536b91" stroke-width="2" opacity=".38"/>'
-        )
 
 svg += [
-    '<text x="42" y="54" fill="#d7ff3c" font-family="monospace" font-size="17">~/contribution-city</text>',
-    f'<text x="42" y="101" fill="#f3f6ff" font-family="Arial,sans-serif" font-size="38" font-weight="700">{total:,} contributions</text>',
-    f'<text x="44" y="130" fill="#aab8d1" font-family="Arial,sans-serif" font-size="16">{html.escape(user.get("name") or username)} · each tower represents two weeks of activity</text>',
-    # Isometric city platform.
-    poly([
-        project(0, 0), project(len(columns), 0),
-        project(len(columns), 7), project(0, 7)
-    ], "url(#road)")
+    '<text x="42" y="52" fill="#f1f6ff" font-family="monospace" font-size="27" font-weight="700">~/contribution-city</text>',
+    '<path d="M42 72H1158" stroke="#20d9f4" stroke-width="2" opacity=".7"/>',
+    '<text x="42" y="105" fill="#8996ad" font-family="monospace" font-size="16">./build-city --last-365d  # one building per day</text>',
+    f'<text x="1158" y="270" text-anchor="end" fill="#34dfff" font-family="monospace" font-size="22" font-weight="700">{total:,}</text>',
+    '<text x="1158" y="296" text-anchor="end" fill="#b8c4d8" font-family="monospace" font-size="14">contributions · last 12 months</text>',
+    f'<text x="1158" y="322" text-anchor="end" fill="#8292ad" font-family="monospace" font-size="13">{active_days} active days · peak {busy_day["contributionCount"]} in one day</text>'
 ]
 
-# Draw subtle road/grid lines on the platform.
-for c in range(len(columns) + 1):
-    a, b = project(c, 0), project(c, 7)
-    svg.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#536782" opacity=".22" stroke-width="1"/>')
-for r in range(8):
-    a, b = project(0, r), project(len(columns), r)
-    svg.append(f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}" stroke="#536782" opacity=".22" stroke-width="1"/>')
+# A dark isometric foundation gives the buildings a continuous city-street silhouette.
+first = base_position(0, 0)
+last = base_position(max(0, len(weeks)-1), 6)
+platform = [
+    (first[0] - 14, first[1] + 8),
+    (last[0] + 12, last[1] + 8),
+    (last[0] + 12, last[1] + 23),
+    (first[0] - 14, first[1] + 23)
+]
+svg.append(polygon(platform, "#101827"))
+svg.append(polygon([
+    (first[0] - 14, first[1] + 8),
+    (last[0] + 12, last[1] + 8),
+    (last[0] + 12, last[1] + 12),
+    (first[0] - 14, first[1] + 12)
+], "#202a3b"))
 
-# Back-to-front ordering preserves the isometric depth.
-for row, col in sorted(((r, c) for r in range(7) for c in range(len(columns))), key=lambda rc: rc[0] + rc[1]):
+# Draw every day as a separate cuboid. Height is proportional to that day's count.
+ordered_days = []
+for week_index, week in enumerate(weeks):
+    for day in week["contributionDays"]:
+        ordered_days.append((week_index, day["weekday"], day))
+ordered_days.sort(key=lambda item: item[0] + item[1])
 
-    count = columns[col][row]
-    x, y = project(col, row)
-    height = 5 if count == 0 else 22 + 112 * (count / peak) ** 0.72
-    top_y = y - height
-    A = (x, top_y)
-    B = (x + half_w, top_y + depth / 2)
-    C = (x, top_y + depth)
-    D = (x - half_w, top_y + depth / 2)
-    A0 = (x, y)
-    B0 = (x + half_w, y + depth / 2)
-    C0 = (x, y + depth)
-    D0 = (x - half_w, y + depth / 2)
+for week_index, weekday, day in ordered_days:
+    count = day["contributionCount"]
+    x, base_y = base_position(week_index, weekday)
+    height = 7 if count == 0 else 13 + 104 * (count / peak) ** 0.72
+
+    # Isometric roof diamond and the two visible vertical faces.
+    A = (x, base_y - height)
+    B = (x + half_w, base_y - height + half_d)
+    C = (x, base_y - height + 2 * half_d)
+    D = (x - half_w, base_y - height + half_d)
+    B0 = (x + half_w, base_y + half_d)
+    C0 = (x, base_y + 2 * half_d)
+    D0 = (x - half_w, base_y + half_d)
 
     if count == 0:
-        roof, left, right = "#24334b", "#17243a", "#1c2b43"
+        roof, left_face, right_face = "#24334c", "#101d32", "#172640"
     else:
-        ratio = count / peak
-        if ratio > .72:
-            roof, left, right = "#d7ff55", "#548e73", "#8acb78"
-        elif ratio > .4:
-            roof, left, right = "#42d6a0", "#1e806f", "#2ba88a"
-        else:
-            roof, left, right = "#3999b9", "#205477", "#286b91"
+        roof, left_face, right_face = "url(#cyanRoof)", "#123c78", "#174f9b"
 
-    svg.append('<g>')
-    svg.append(poly([D, C, C0, D0], left))
-    svg.append(poly([B, C, C0, B0], right))
-    svg.append(poly([A, B, C, D], roof))
+    svg.append("<g>")
+    svg.append(polygon([D, C, C0, D0], left_face))
+    svg.append(polygon([B, C, C0, B0], right_face))
+    svg.append(polygon([A, B, C, D], roof))
 
-    # Lit windows on the two visible faces.
-    if count > 0 and height > 32:
-        rows_of_windows = min(5, int(height // 22))
-        for wi in range(rows_of_windows):
-            wy = top_y + 17 + wi * 19
-            if wy < y - 4:
+    # Bright windows on both visible faces; sparse on low-activity buildings.
+    if count > 0 and height > 23:
+        window_rows = min(7, max(1, int((height - 10) / 15)))
+        for window_row in range(window_rows):
+            wy = base_y - height + 15 + window_row * 14
+            if wy < base_y - 2:
                 svg.append(
-                    f'<path d="M{x-8} {wy+depth/2:.1f}l5 -2.8 '
-                    f'M{x+4} {wy+depth/2:.1f}l5 -2.8" '
-                    f'stroke="#e8ffad" stroke-width="2" opacity=".72"/>'
+                    f'<path d="M{x-5.5:.1f} {wy+half_d:.1f}l3.2 -1.8 '
+                    f'M{x+1.0:.1f} {wy+half_d:.1f}l3.2 -1.8" '
+                    f'stroke="#71efff" stroke-width="2.1" opacity=".9" filter="url(#windowGlow)"/>'
                 )
                 svg.append(
-                    f'<path d="M{x+7} {wy+depth/2:.1f}l5 2.8" '
-                    f'stroke="#d7ff8a" stroke-width="2" opacity=".5"/>'
+                    f'<path d="M{x+5.0:.1f} {wy+half_d+1.8:.1f}l2.3 1.3" '
+                    f'stroke="#38cfff" stroke-width="1.8" opacity=".75"/>'
                 )
+
     if count > 0:
         svg.append(
-            f'<circle cx="{x}" cy="{top_y+depth/2:.1f}" r="2.2" '
-            f'fill="#f4ff9a" filter="url(#softGlow)"><animate '
-            f'attributeName="opacity" values=".45;1;.45" dur="{2 + (col+row)%4}s" '
-            f'repeatCount="indefinite"/></circle>'
+            f'<circle cx="{x:.1f}" cy="{base_y-height+half_d:.1f}" r="1.4" fill="#b8fbff">'
+            f'<animate attributeName="opacity" values=".35;1;.35" dur="{2 + (week_index+weekday)%4}s" repeatCount="indefinite"/>'
+            f'</circle>'
         )
     svg.append('</g>')
 
-# Small stars and a concise legend.
-for i in range(45):
-    x = (i * 173 + 71) % W
-    y = (i * 47 + 18) % 175
-    svg.append(
-        f'<circle cx="{x}" cy="{y}" r="1.2" fill="#dbe8ff" opacity=".55">'
-        f'<animate attributeName="opacity" values=".15;.8;.15" '
-        f'dur="{2 + i%4}s" repeatCount="indefinite"/></circle>'
-    )
-
-svg.append(
-    f'<text x="42" y="600" fill="#aab8d1" font-family="monospace" font-size="14">'
-    f'{active_days} active days · taller buildings mean more contributions · updated daily</text>'
-)
-svg.append('</svg>')
+# Footer legend.
+svg += [
+    '<rect x="42" y="580" width="14" height="14" fill="#174f9b"/>',
+    '<rect x="60" y="580" width="14" height="14" fill="#1684ed"/>',
+    '<rect x="78" y="580" width="14" height="14" fill="#42e8ff"/>',
+    '<text x="105" y="592" fill="#aab8ce" font-family="monospace" font-size="13">skyscraper height = daily contributions</text>',
+    '<text x="1158" y="592" text-anchor="end" fill="#65748c" font-family="monospace" font-size="12">github.com/' + html.escape(username) + '</text>',
+    '</svg>'
+]
 
 os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
 with open(output, "w", encoding="utf-8") as file:
