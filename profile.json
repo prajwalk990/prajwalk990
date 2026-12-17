@@ -16,7 +16,7 @@
     "Frontend development and machine learning.",
     "Solving algorithmic problems."
   ],
-  "about": "B.Tech student at PICT Pune, building practical software with a focus on AI/ML and full-stack development. I enjoy solving problems and turning ideas into useful products.",
+  "about": "B.Tech student at PICT Pune, building practical software with a focus on AI/ML and full-stack development. I enjoy turning ideas into useful products, exploring data-driven solutions, and sharpening my problem-solving skills.",
   "now": "building with machine learning, modern web technologies, and system design.",
   "links": [
     {
@@ -65,7 +65,7 @@
     },
     {
       "repo": "atlas-drive",
-      "description": "Personal cloud storage app using MongoDB Atlas and GridFS, with uploads and shareable links.",
+      "description": "Personal cloud storage app using MongoDB Atlas and GridFS, with uploads, folders and shareable links.",
       "language": "JavaScript",
       "language_color": "#f1e05a"
     }
