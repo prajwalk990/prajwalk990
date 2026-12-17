@@ -125,58 +125,58 @@ for r in range(8):
 # Back-to-front ordering preserves the isometric depth.
 for row, col in sorted(((r, c) for r in range(7) for c in range(len(columns))), key=lambda rc: rc[0] + rc[1]):
 
-        count = columns[col][row]
-        x, y = project(col, row)
-        height = 5 if count == 0 else 22 + 112 * (count / peak) ** 0.72
-        top_y = y - height
-        A = (x, top_y)
-        B = (x + half_w, top_y + depth / 2)
-        C = (x, top_y + depth)
-        D = (x - half_w, top_y + depth / 2)
-        A0 = (x, y)
-        B0 = (x + half_w, y + depth / 2)
-        C0 = (x, y + depth)
-        D0 = (x - half_w, y + depth / 2)
+    count = columns[col][row]
+    x, y = project(col, row)
+    height = 5 if count == 0 else 22 + 112 * (count / peak) ** 0.72
+    top_y = y - height
+    A = (x, top_y)
+    B = (x + half_w, top_y + depth / 2)
+    C = (x, top_y + depth)
+    D = (x - half_w, top_y + depth / 2)
+    A0 = (x, y)
+    B0 = (x + half_w, y + depth / 2)
+    C0 = (x, y + depth)
+    D0 = (x - half_w, y + depth / 2)
 
-        if count == 0:
-            roof, left, right = "#24334b", "#17243a", "#1c2b43"
+    if count == 0:
+        roof, left, right = "#24334b", "#17243a", "#1c2b43"
+    else:
+        ratio = count / peak
+        if ratio > .72:
+            roof, left, right = "#d7ff55", "#548e73", "#8acb78"
+        elif ratio > .4:
+            roof, left, right = "#42d6a0", "#1e806f", "#2ba88a"
         else:
-            ratio = count / peak
-            if ratio > .72:
-                roof, left, right = "#d7ff55", "#548e73", "#8acb78"
-            elif ratio > .4:
-                roof, left, right = "#42d6a0", "#1e806f", "#2ba88a"
-            else:
-                roof, left, right = "#3999b9", "#205477", "#286b91"
+            roof, left, right = "#3999b9", "#205477", "#286b91"
 
-        svg.append('<g>')
-        svg.append(poly([D, C, C0, D0], left))
-        svg.append(poly([B, C, C0, B0], right))
-        svg.append(poly([A, B, C, D], roof))
+    svg.append('<g>')
+    svg.append(poly([D, C, C0, D0], left))
+    svg.append(poly([B, C, C0, B0], right))
+    svg.append(poly([A, B, C, D], roof))
 
-        # Lit windows on the two visible faces.
-        if count > 0 and height > 32:
-            rows_of_windows = min(5, int(height // 22))
-            for wi in range(rows_of_windows):
-                wy = top_y + 17 + wi * 19
-                if wy < y - 4:
-                    svg.append(
-                        f'<path d="M{x-8} {wy+depth/2:.1f}l5 -2.8 '
-                        f'M{x+4} {wy+depth/2:.1f}l5 -2.8" '
-                        f'stroke="#e8ffad" stroke-width="2" opacity=".72"/>'
-                    )
-                    svg.append(
-                        f'<path d="M{x+7} {wy+depth/2:.1f}l5 2.8" '
-                        f'stroke="#d7ff8a" stroke-width="2" opacity=".5"/>'
-                    )
-        if count > 0:
-            svg.append(
-                f'<circle cx="{x}" cy="{top_y+depth/2:.1f}" r="2.2" '
-                f'fill="#f4ff9a" filter="url(#softGlow)"><animate '
-                f'attributeName="opacity" values=".45;1;.45" dur="{2 + (col+row)%4}s" '
-                f'repeatCount="indefinite"/></circle>'
-            )
-        svg.append('</g>')
+    # Lit windows on the two visible faces.
+    if count > 0 and height > 32:
+        rows_of_windows = min(5, int(height // 22))
+        for wi in range(rows_of_windows):
+            wy = top_y + 17 + wi * 19
+            if wy < y - 4:
+                svg.append(
+                    f'<path d="M{x-8} {wy+depth/2:.1f}l5 -2.8 '
+                    f'M{x+4} {wy+depth/2:.1f}l5 -2.8" '
+                    f'stroke="#e8ffad" stroke-width="2" opacity=".72"/>'
+                )
+                svg.append(
+                    f'<path d="M{x+7} {wy+depth/2:.1f}l5 2.8" '
+                    f'stroke="#d7ff8a" stroke-width="2" opacity=".5"/>'
+                )
+    if count > 0:
+        svg.append(
+            f'<circle cx="{x}" cy="{top_y+depth/2:.1f}" r="2.2" '
+            f'fill="#f4ff9a" filter="url(#softGlow)"><animate '
+            f'attributeName="opacity" values=".45;1;.45" dur="{2 + (col+row)%4}s" '
+            f'repeatCount="indefinite"/></circle>'
+        )
+    svg.append('</g>')
 
 # Small stars and a concise legend.
 for i in range(45):
