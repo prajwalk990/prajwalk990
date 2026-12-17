@@ -4,10 +4,12 @@
 
 <table align="center" width="100%">
   <tr>
-    <td width="25%" align="center"><a href="https://www.linkedin.com/in/prajwalkumbhar455/"><img src="assets/link-1.svg?v=20261217" width="100%" alt="LinkedIn — connect with me" /></a></td>
-    <td width="25%" align="center"><a href="https://leetcode.com/u/prajwal455/"><img src="assets/link-2.svg?v=20261217" width="100%" alt="LeetCode — problem solving and DSA" /></a></td>
-    <td width="25%" align="center"><a href="https://instagram.com/__prajwal_455"><img src="assets/link-3.svg?v=20261217" width="100%" alt="Instagram — follow my journey" /></a></td>
-    <td width="25%" align="center"><a href="mailto:kumbharprajwal455@gmail.com"><img src="assets/link-4.svg?v=20261217" width="100%" alt="Email — get in touch" /></a></td>
+    <td width="50%" align="center"><a href="https://www.linkedin.com/in/prajwalkumbhar455/"><img src="assets/link-1.svg?v=20261217" width="100%" alt="LinkedIn — connect with me" /></a></td>
+    <td width="50%" align="center"><a href="https://leetcode.com/u/prajwal455/"><img src="assets/link-2.svg?v=20261217" width="100%" alt="LeetCode — problem solving and DSA" /></a></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="https://instagram.com/__prajwal_455"><img src="assets/link-3.svg?v=20261217" width="100%" alt="Instagram — follow my journey" /></a></td>
+    <td width="50%" align="center"><a href="mailto:kumbharprajwal455@gmail.com"><img src="assets/link-4.svg?v=20261217" width="100%" alt="Email — get in touch" /></a></td>
   </tr>
 </table>
 
